@@ -573,15 +573,14 @@
                     </li>
                     <li><span class="help-key">3/6</span> Low EQ A &nbsp; <span class="help-key">4/7</span> Mid EQ A
                         &nbsp; <span class="help-key">5/8</span> High EQ A</li>
-                    <li><span class="help-key">- / q</span> Low EQ B &nbsp; <span class="help-key">= / w</span> Mid EQ B
-                        &nbsp; <span class="help-key">' / e</span> High EQ B</li>
+                    <li><span class="help-key">- / t</span> Low EQ B &nbsp; <span class="help-key">= / y</span> Mid EQ B
+                        &nbsp; <span class="help-key">' / h</span> High EQ B</li>
                     <li><span class="help-key">L</span> Loop Length Deck A &nbsp; <span class="help-key">K</span> Loop
                         Length Deck B</li>
                     <li><span class="help-key">A/S/D/F</span> Drum Pads</li>
                     <li><span class="help-key">← / →</span> Crossfader &nbsp; <span class="help-key">V/B</span> Master
                         Volume</li>
                     <li><span class="help-key">↑ / ↓</span> Scroll Up/Down</li>
-
                     <li><span class="help-key">R</span> Reset All</li>
                     <li><span class="help-key">?</span> Toggle Help</li>
                 </ul>
@@ -590,390 +589,392 @@
                 <span style="color:var(--accent);font-weight:bold;">Tip:</span> All controls work with mouse or
                 keyboard. Try mixing, looping, and EQing live!
             </div>
-        </div>
-    </div>
-    <input id="fileA" type="file" accept="audio/*" style="display:none">
-    <input id="fileB" type="file" accept="audio/*" style="display:none">
-    <script>
-        (() => {
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const master = audioCtx.createGain(); master.connect(audioCtx.destination);
+            <input id="fileA" type="file" accept="audio/*" style="display:none">
+            <input id="fileB" type="file" accept="audio/*" style="display:none">
+            <script>
+                (() => {
+                    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const master = audioCtx.createGain(); master.connect(audioCtx.destination);
 
-            // Deck A nodes
-            const deckGainA = audioCtx.createGain();
-            const eqLowA = audioCtx.createBiquadFilter(); eqLowA.type = 'lowshelf'; eqLowA.frequency.value = 320;
-            const eqMidA = audioCtx.createBiquadFilter(); eqMidA.type = 'peaking'; eqMidA.frequency.value = 1000; eqMidA.Q.value = 1;
-            const eqHighA = audioCtx.createBiquadFilter(); eqHighA.type = 'highshelf'; eqHighA.frequency.value = 6000;
-            eqLowA.connect(eqMidA); eqMidA.connect(eqHighA); eqHighA.connect(deckGainA); deckGainA.connect(master);
+                    // Deck A nodes
+                    const deckGainA = audioCtx.createGain();
+                    const eqLowA = audioCtx.createBiquadFilter(); eqLowA.type = 'lowshelf'; eqLowA.frequency.value = 320;
+                    const eqMidA = audioCtx.createBiquadFilter(); eqMidA.type = 'peaking'; eqMidA.frequency.value = 1000; eqMidA.Q.value = 1;
+                    const eqHighA = audioCtx.createBiquadFilter(); eqHighA.type = 'highshelf'; eqHighA.frequency.value = 6000;
+                    eqLowA.connect(eqMidA); eqMidA.connect(eqHighA); eqHighA.connect(deckGainA); deckGainA.connect(master);
 
-            // Deck B nodes
-            const deckGainB = audioCtx.createGain();
-            const eqLowB = audioCtx.createBiquadFilter(); eqLowB.type = 'lowshelf'; eqLowB.frequency.value = 320;
-            const eqMidB = audioCtx.createBiquadFilter(); eqMidB.type = 'peaking'; eqMidB.frequency.value = 1000; eqMidB.Q.value = 1;
-            const eqHighB = audioCtx.createBiquadFilter(); eqHighB.type = 'highshelf'; eqHighB.frequency.value = 6000;
-            eqLowB.connect(eqMidB); eqMidB.connect(eqHighB); eqHighB.connect(deckGainB); deckGainB.connect(master);
+                    // Deck B nodes
+                    const deckGainB = audioCtx.createGain();
+                    const eqLowB = audioCtx.createBiquadFilter(); eqLowB.type = 'lowshelf'; eqLowB.frequency.value = 320;
+                    const eqMidB = audioCtx.createBiquadFilter(); eqMidB.type = 'peaking'; eqMidB.frequency.value = 1000; eqMidB.Q.value = 1;
+                    const eqHighB = audioCtx.createBiquadFilter(); eqHighB.type = 'highshelf'; eqHighB.frequency.value = 6000;
+                    eqLowB.connect(eqMidB); eqMidB.connect(eqHighB); eqHighB.connect(deckGainB); deckGainB.connect(master);
 
-            // Master VU Meter
-            const vuBar = document.getElementById('vuBar');
-            const vuMeter = audioCtx.createAnalyser();
-            vuMeter.fftSize = 256;
-            master.connect(vuMeter);
-            function updateVU() {
-                let arr = new Uint8Array(vuMeter.frequencyBinCount);
-                vuMeter.getByteTimeDomainData(arr);
-                let peak = Math.max(...arr) - 128;
-                let norm = Math.min(100, Math.abs(peak) * 2);
-                vuBar.style.width = norm + '%';
-                requestAnimationFrame(updateVU);
-            }
-            updateVU();
-
-            // Deck VU Meters
-            const vuBarA = document.getElementById('vuBarA');
-            const vuBarB = document.getElementById('vuBarB');
-            const vuMeterA = audioCtx.createAnalyser();
-            const vuMeterB = audioCtx.createAnalyser();
-            deckGainA.connect(vuMeterA); deckGainB.connect(vuMeterB);
-            vuMeterA.fftSize = 256; vuMeterB.fftSize = 256;
-            function updateDeckVU() {
-                let arrA = new Uint8Array(vuMeterA.frequencyBinCount);
-                let arrB = new Uint8Array(vuMeterB.frequencyBinCount);
-                vuMeterA.getByteTimeDomainData(arrA);
-                vuMeterB.getByteTimeDomainData(arrB);
-                let peakA = Math.max(...arrA) - 128;
-                let peakB = Math.max(...arrB) - 128;
-                vuBarA.style.width = Math.min(100, Math.abs(peakA) * 2) + '%';
-                vuBarB.style.width = Math.min(100, Math.abs(peakB) * 2) + '%';
-                requestAnimationFrame(updateDeckVU);
-            }
-            updateDeckVU();
-
-            const vinylA = document.getElementById('vinylA'), vinylB = document.getElementById('vinylB');
-            const statusA = document.getElementById('statusA'), statusB = document.getElementById('statusB');
-            const loopBadgeA = document.getElementById('loopBadgeA'), loopBadgeB = document.getElementById('loopBadgeB');
-            const xfader = document.getElementById('xfader'), vol = document.getElementById('vol');
-            const pitchA = document.getElementById('pitchA'), pitchB = document.getElementById('pitchB');
-            const pads = ['padKick', 'padSnare', 'padHat', 'padClap'];
-
-            // Advanced controls
-            const volA = document.getElementById('volA'), volB = document.getElementById('volB');
-            const muteA = document.getElementById('muteA'), muteB = document.getElementById('muteB');
-            const eqLowASlider = document.getElementById('eqLowA'), eqMidASlider = document.getElementById('eqMidA'), eqHighASlider = document.getElementById('eqHighA');
-            const eqLowBSlider = document.getElementById('eqLowB'), eqMidBSlider = document.getElementById('eqMidB'), eqHighBSlider = document.getElementById('eqHighB');
-            const loopLenA = document.getElementById('loopLenA'), loopLenB = document.getElementById('loopLenB');
-
-            let deckA = { audio: null, src: null, vinyl: vinylA, looping: false, statusEl: statusA, loopLength: 1, muted: false };
-            let deckB = { audio: null, src: null, vinyl: vinylB, looping: false, statusEl: statusB, loopLength: 1, muted: false };
-
-            function resumeAudio() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
-            window.addEventListener('keydown', resumeAudio, { once: true });
-            window.addEventListener('pointerdown', resumeAudio, { once: true });
-
-            function setGainSmooth(node, val) {
-                node.gain.cancelScheduledValues(audioCtx.currentTime);
-                node.gain.setTargetAtTime(val, audioCtx.currentTime, 0.05);
-            }
-            function tweenSlider(slider, target) {
-                const animate = () => { let val = parseFloat(slider.value); val += (target - val) * 0.1; slider.value = val; if (Math.abs(val - target) > 0.001) requestAnimationFrame(animate); }
-                animate();
-            }
-
-            function createDeck(file, deck, eqLow, eqMid, eqHigh) {
-                if (deck.src) deck.src.disconnect();
-                if (deck.audio) deck.audio.pause();
-
-                const audioEl = new Audio();
-                audioEl.src = URL.createObjectURL(file);
-                audioEl.crossOrigin = 'anonymous';
-                audioEl.loop = false; // We'll handle looping manually
-                audioEl.preload = 'auto';
-
-                const src = audioCtx.createMediaElementSource(audioEl);
-                src.connect(eqLow); // EQ chain already connected to gain/master
-
-                deck.audio = audioEl;
-                deck.src = src;
-                deck.statusEl.textContent = file.name;
-                deck.vinyl.classList.remove('playing', 'looping');
-
-                // Ensure playbackRate starts at 1
-                audioEl.playbackRate = 1;
-
-                // Play / Pause visuals
-                audioEl.addEventListener('play', () => deck.vinyl.classList.add('playing'));
-                audioEl.addEventListener('pause', () => deck.vinyl.classList.remove('playing'));
-                audioEl.addEventListener('ended', () => deck.vinyl.classList.remove('playing'));
-
-                audioEl.play().catch(() => { });
-
-                // Loop monitoring
-                if (deck.looping) {
-                    deck.loopStart = audioEl.currentTime; // reset loop start
-                    requestAnimationFrame(() => handleLoop(deck));
-                }
-            }
-
-            // Updated loop function
-            function handleLoop(deck) {
-                if (!deck.audio || !deck.looping) return;
-
-                // Adjust for playbackRate
-                const adjustedTime = (deck.audio.currentTime - deck.loopStart) * deck.audio.playbackRate;
-
-                if (adjustedTime >= deck.loopDuration) {
-                    deck.audio.currentTime = deck.loopStart;
-                }
-
-                requestAnimationFrame(() => handleLoop(deck));
-            }
-
-            // Pitch control
-            function updatePitch(deck, value) {
-                if (!deck.audio) return;
-                deck.audio.playbackRate = value; // exact pitch speed
-            }
-
-            document.getElementById('btnLoadA').addEventListener('click', () => document.getElementById('fileA').click());
-            document.getElementById('btnPlayA').addEventListener('click', () => { if (deckA.audio) deckA.audio.paused ? deckA.audio.play() : deckA.audio.pause(); });
-            document.getElementById('btnLoopA').addEventListener('click', () => { deckA.looping = !deckA.looping; if (deckA.audio) deckA.audio.loop = deckA.looping; loopBadgeA.style.display = deckA.looping ? 'inline-block' : 'none'; deckA.vinyl.classList.toggle('looping', deckA.looping); });
-            document.getElementById('fileA').addEventListener('change', e => { if (e.target.files[0]) createDeck(e.target.files[0], deckA, eqLowA, eqMidA, eqHighA); });
-
-            document.getElementById('btnLoadB').addEventListener('click', () => document.getElementById('fileB').click());
-            document.getElementById('btnPlayB').addEventListener('click', () => { if (deckB.audio) deckB.audio.paused ? deckB.audio.play() : deckB.audio.pause(); });
-            document.getElementById('btnLoopB').addEventListener('click', () => { deckB.looping = !deckB.looping; if (deckB.audio) deckB.audio.loop = deckB.looping; loopBadgeB.style.display = deckB.looping ? 'inline-block' : 'none'; deckB.vinyl.classList.toggle('looping', deckB.looping); });
-            document.getElementById('fileB').addEventListener('change', e => { if (e.target.files[0]) createDeck(e.target.files[0], deckB, eqLowB, eqMidB, eqHighB); });
-
-            xfader.addEventListener('input', () => setCrossfader(parseFloat(xfader.value)));
-            vol.addEventListener('input', () => setGainSmooth(master, parseFloat(vol.value)));
-
-            function setCrossfader(x) {
-                setGainSmooth(deckGainA, Math.cos(x * 0.5 * Math.PI));
-                setGainSmooth(deckGainB, Math.cos((1 - x) * 0.5 * Math.PI));
-            }
-            setCrossfader(0.5);
-
-            // Per-deck volume
-            volA.addEventListener('input', () => { if (!deckA.muted) setGainSmooth(deckGainA, parseFloat(volA.value)); });
-            volB.addEventListener('input', () => { if (!deckB.muted) setGainSmooth(deckGainB, parseFloat(volB.value)); });
-
-            // Mute/unmute
-            muteA.addEventListener('click', () => {
-                deckA.muted = !deckA.muted;
-                muteA.classList.toggle('active', deckA.muted);
-                setGainSmooth(deckGainA, deckA.muted ? 0 : parseFloat(volA.value));
-            });
-            muteB.addEventListener('click', () => {
-                deckB.muted = !deckB.muted;
-                muteB.classList.toggle('active', deckB.muted);
-                setGainSmooth(deckGainB, deckB.muted ? 0 : parseFloat(volB.value));
-            });
-
-            // EQ sliders
-            eqLowASlider.addEventListener('input', e => eqLowA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-            eqMidASlider.addEventListener('input', e => eqMidA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-            eqHighASlider.addEventListener('input', e => eqHighA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-            eqLowBSlider.addEventListener('input', e => eqLowB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-            eqMidBSlider.addEventListener('input', e => eqMidB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-            eqHighBSlider.addEventListener('input', e => eqHighB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
-
-            // Loop length selector
-            loopLenA.addEventListener('change', e => deckA.loopLength = parseInt(e.target.value));
-            loopLenB.addEventListener('change', e => deckB.loopLength = parseInt(e.target.value));
-
-            // Loop logic (simple: restart at interval if looping)
-            function handleLoop(deck) {
-                if (!deck.audio || !deck.looping) return;
-                let duration = deck.audio.duration;
-                let barLen = duration / 16; // crude: 16 bars per track
-                let loopLen = deck.loopLength || 1;
-                let loopTime = barLen * loopLen;
-                if (deck.audio.currentTime >= deck.audio.loopStart + loopTime) {
-                    deck.audio.currentTime = deck.audio.loopStart || 0;
-                }
-                requestAnimationFrame(() => handleLoop(deck));
-            }
-            // Start loop monitoring when playing
-            function monitorLoop(deck) {
-                if (deck.looping) {
-                    deck.audio.loopStart = deck.audio.currentTime;
-                    handleLoop(deck);
-                }
-            }
-            function toggleLoop(deck) {
-                if (!deck.audio) return;
-
-                deck.looping = !deck.looping;
-                deck.audio.loop = false; // we'll handle looping manually
-                if (deck === deckA) {
-                    loopBadgeA.style.display = deck.looping ? 'inline-block' : 'none';
-                    deck.vinyl.classList.toggle('looping', deck.looping);
-                } else {
-                    loopBadgeB.style.display = deck.looping ? 'inline-block' : 'none';
-                    deck.vinyl.classList.toggle('looping', deck.looping);
-                }
-
-                if (deck.looping) {
-                    deck.loopStart = deck.audio.currentTime; // start point
-                    deck.loopDuration = (deck.audio.duration / 16) * deck.loopLength; // crude 16 bars
-                    requestAnimationFrame(() => handleLoop(deck));
-                }
-            }
-
-            // Attach to play events
-            function attachLoopMonitor(deck) {
-                if (!deck.audio) return;
-                deck.audio.addEventListener('play', () => monitorLoop(deck));
-            }
-            // Attach after loading
-            document.getElementById('fileA').addEventListener('change', () => setTimeout(() => attachLoopMonitor(deckA), 500));
-            document.getElementById('fileB').addEventListener('change', () => setTimeout(() => attachLoopMonitor(deckB), 500));
-
-            // Pads
-            function playSample(type) {
-                const now = audioCtx.currentTime;
-                if (type === 'kick') {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.type = 'sine'; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.22);
-                    g.gain.setValueAtTime(1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-                    o.connect(g).connect(master); o.start(now); o.stop(now + 0.33);
-                    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
-                    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-                    const src = audioCtx.createBufferSource(); src.buffer = buf;
-                    const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.4, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-                    src.connect(ng).connect(master); src.start(now); src.stop(now + 0.05);
-                } else {
-                    const dur = (type === 'hihat') ? 0.06 : 0.18;
-                    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
-                    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-                    const src = audioCtx.createBufferSource(); src.buffer = buf;
-                    const f = audioCtx.createBiquadFilter(); f.type = (type === 'hihat') ? 'highpass' : 'bandpass';
-                    f.frequency.value = (type === 'hihat') ? 9000 : 1200;
-                    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.9, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-                    src.connect(f).connect(g).connect(master); src.start(now); src.stop(now + dur + 0.01);
-                }
-            }
-            pads.forEach(id => {
-                const el = document.getElementById(id);
-                el.addEventListener('click', () => {
-                    el.classList.add('active');
-                    playSample(el.dataset.sample);
-                    setTimeout(() => el.classList.remove('active'), 300);
-                });
-            });
-
-            function resetAll() {
-                // Stop and reset audio
-                [deckA, deckB].forEach(deck => {
-                    if (deck.audio) {
-                        deck.audio.pause();
-                        deck.audio.currentTime = 0;
-                        deck.looping = false;
-                        deck.audio.loop = false;
-                        deck.vinyl.classList.remove('looping');
+                    // Master VU Meter
+                    const vuBar = document.getElementById('vuBar');
+                    const vuMeter = audioCtx.createAnalyser();
+                    vuMeter.fftSize = 256;
+                    master.connect(vuMeter);
+                    function updateVU() {
+                        let arr = new Uint8Array(vuMeter.frequencyBinCount);
+                        vuMeter.getByteTimeDomainData(arr);
+                        let peak = Math.max(...arr) - 128;
+                        let norm = Math.min(100, Math.abs(peak) * 2);
+                        vuBar.style.width = norm + '%';
+                        requestAnimationFrame(updateVU);
                     }
-                    deck.muted = false;
-                    setGainSmooth(deck === deckA ? deckGainA : deckGainB, parseFloat(deck === deckA ? volA.value : volB.value));
-                });
+                    updateVU();
 
-                // Reset crossfader and master volume
-                xfader.value = 0.5;
-                tweenSlider(xfader, 0.5);
-                setCrossfader(0.5);
+                    // Deck VU Meters
+                    const vuBarA = document.getElementById('vuBarA');
+                    const vuBarB = document.getElementById('vuBarB');
+                    const vuMeterA = audioCtx.createAnalyser();
+                    const vuMeterB = audioCtx.createAnalyser();
+                    deckGainA.connect(vuMeterA); deckGainB.connect(vuMeterB);
+                    vuMeterA.fftSize = 256; vuMeterB.fftSize = 256;
+                    function updateDeckVU() {
+                        let arrA = new Uint8Array(vuMeterA.frequencyBinCount);
+                        let arrB = new Uint8Array(vuMeterB.frequencyBinCount);
+                        vuMeterA.getByteTimeDomainData(arrA);
+                        vuMeterB.getByteTimeDomainData(arrB);
+                        let peakA = Math.max(...arrA) - 128;
+                        let peakB = Math.max(...arrB) - 128;
+                        vuBarA.style.width = Math.min(100, Math.abs(peakA) * 2) + '%';
+                        vuBarB.style.width = Math.min(100, Math.abs(peakB) * 2) + '%';
+                        requestAnimationFrame(updateDeckVU);
+                    }
+                    updateDeckVU();
 
-                vol.value = 0.8;
-                tweenSlider(vol, 0.8);
-                setGainSmooth(master, 0.8);
+                    const vinylA = document.getElementById('vinylA'), vinylB = document.getElementById('vinylB');
+                    const statusA = document.getElementById('statusA'), statusB = document.getElementById('statusB');
+                    const loopBadgeA = document.getElementById('loopBadgeA'), loopBadgeB = document.getElementById('loopBadgeB');
+                    const xfader = document.getElementById('xfader'), vol = document.getElementById('vol');
+                    const pitchA = document.getElementById('pitchA'), pitchB = document.getElementById('pitchB');
+                    const pads = ['padKick', 'padSnare', 'padHat', 'padClap'];
 
-                // Reset pitch
-                pitchA.value = 1; pitchB.value = 1;
-                updatePitch(deckA, 1);
-                updatePitch(deckB, 1);
+                    // Advanced controls
+                    const volA = document.getElementById('volA'), volB = document.getElementById('volB');
+                    const muteA = document.getElementById('muteA'), muteB = document.getElementById('muteB');
+                    const eqLowASlider = document.getElementById('eqLowA'), eqMidASlider = document.getElementById('eqMidA'), eqHighASlider = document.getElementById('eqHighA');
+                    const eqLowBSlider = document.getElementById('eqLowB'), eqMidBSlider = document.getElementById('eqMidB'), eqHighBSlider = document.getElementById('eqHighB');
+                    const loopLenA = document.getElementById('loopLenA'), loopLenB = document.getElementById('loopLenB');
 
-                // Reset EQ sliders
-                [eqLowASlider, eqMidASlider, eqHighASlider].forEach(slider => slider.value = 0.5);
-                [eqLowA, eqMidA, eqHighA].forEach(eq => eq.gain.value = 0);
-                [eqLowBSlider, eqMidBSlider, eqHighBSlider].forEach(slider => slider.value = 0.5);
-                [eqLowB, eqMidB, eqHighB].forEach(eq => eq.gain.value = 0);
+                    let deckA = { audio: null, src: null, vinyl: vinylA, looping: false, statusEl: statusA, loopLength: 1, muted: false };
+                    let deckB = { audio: null, src: null, vinyl: vinylB, looping: false, statusEl: statusB, loopLength: 1, muted: false };
 
-                // Reset loop lengths
-                loopLenA.selectedIndex = 0;
-                deckA.loopLength = parseInt(loopLenA.value);
-                loopLenB.selectedIndex = 0;
-                deckB.loopLength = parseInt(loopLenB.value);
+                    function resumeAudio() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
+                    window.addEventListener('keydown', resumeAudio, { once: true });
+                    window.addEventListener('pointerdown', resumeAudio, { once: true });
 
-                // Reset pads (if you have visual active states)
-                document.querySelectorAll('.pad').forEach(pad => pad.classList.remove('active'));
-            }
+                    function setGainSmooth(node, val) {
+                        node.gain.cancelScheduledValues(audioCtx.currentTime);
+                        node.gain.setTargetAtTime(val, audioCtx.currentTime, 0.05);
+                    }
+                    function tweenSlider(slider, target) {
+                        const animate = () => { let val = parseFloat(slider.value); val += (target - val) * 0.1; slider.value = val; if (Math.abs(val - target) > 0.001) requestAnimationFrame(animate); }
+                        animate();
+                    }
 
-            function updatePitch(deck, val) { if (deck.audio) deck.audio.playbackRate = val; }
-            pitchA.addEventListener('input', () => updatePitch(deckA, parseFloat(pitchA.value)));
-            pitchB.addEventListener('input', () => updatePitch(deckB, parseFloat(pitchB.value)));
+                    function createDeck(file, deck, eqLow, eqMid, eqHigh) {
+                        if (deck.src) deck.src.disconnect();
+                        if (deck.audio) deck.audio.pause();
 
-            window.addEventListener('keydown', e => {
-                const k = e.key.toLowerCase();
-                // Play/Pause
-                if (k === 'q') { if (deckA.audio) deckA.audio.paused ? deckA.audio.play() : deckA.audio.pause(); }
-                if (k === 'w') { if (deckB.audio) deckB.audio.paused ? deckB.audio.play() : deckB.audio.pause(); }
-                // Load
-                if (k === 'r') resetAll();
-                if (k === 'u') { document.getElementById('fileA').click(); }
-                if (k === 'i') { document.getElementById('fileB').click(); }
-                // Loop toggle
-                if (k === '1' && deckA.audio) { deckA.looping = !deckA.looping; deckA.audio.loop = deckA.looping; loopBadgeA.style.display = deckA.looping ? 'inline-block' : 'none'; deckA.vinyl.classList.toggle('looping', deckA.looping); monitorLoop(deckA); }
-                if (k === '2' && deckB.audio) { deckB.looping = !deckB.looping; deckB.audio.loop = deckB.looping; loopBadgeB.style.display = deckB.looping ? 'inline-block' : 'none'; deckB.vinyl.classList.toggle('looping', deckB.looping); monitorLoop(deckB); }
-                // Pads (A/S/D/F)
-                if (k === 'a') document.getElementById('padKick').click();
-                if (k === 's') document.getElementById('padSnare').click();
-                if (k === 'd') document.getElementById('padHat').click();
-                if (k === 'f') document.getElementById('padClap').click();
-                // Crossfader (Left/Right arrows)
-                if (e.key === 'ArrowLeft') { xfader.value = Math.max(0, parseFloat(xfader.value) - 0.04); tweenSlider(xfader, parseFloat(xfader.value)); setCrossfader(parseFloat(xfader.value)); }
-                if (e.key === 'ArrowRight') { xfader.value = Math.min(1, parseFloat(xfader.value) + 0.04); tweenSlider(xfader, parseFloat(xfader.value)); setCrossfader(parseFloat(xfader.value)); }
-                // Master Volume (Up/Down arrows)
-                if (e.key === 'v') { vol.value = Math.min(1, parseFloat(vol.value) + 0.05); tweenSlider(vol, parseFloat(vol.value)); setGainSmooth(master, parseFloat(vol.value)); }
-                if (e.key === 'b') { vol.value = Math.max(0, parseFloat(vol.value) - 0.05); tweenSlider(vol, parseFloat(vol.value)); setGainSmooth(master, parseFloat(vol.value)); }
-                // Pitch (Z/X for Deck A, N/M for Deck B)
-                if (k === 'z') { pitchA.value = Math.max(0.5, parseFloat(pitchA.value) - 0.05); updatePitch(deckA, parseFloat(pitchA.value)); }
-                if (k === 'x') { pitchA.value = Math.min(2, parseFloat(pitchA.value) + 0.05); updatePitch(deckA, parseFloat(pitchA.value)); }
-                if (k === 'n') { pitchB.value = Math.max(0.5, parseFloat(pitchB.value) - 0.05); updatePitch(deckB, parseFloat(pitchB.value)); }
-                if (k === 'm') { pitchB.value = Math.min(2, parseFloat(pitchB.value) + 0.05); updatePitch(deckB, parseFloat(pitchB.value)); }
-                // Deck A Volume ([ and ])
-                if (k === '[') { volA.value = Math.max(0, parseFloat(volA.value) - 0.05); setGainSmooth(deckGainA, parseFloat(volA.value)); }
-                if (k === ']') { volA.value = Math.min(1, parseFloat(volA.value) + 0.05); setGainSmooth(deckGainA, parseFloat(volA.value)); }
-                // Deck B Volume (; and ')
-                if (k === ';') { volB.value = Math.max(0, parseFloat(volB.value) - 0.05); setGainSmooth(deckGainB, parseFloat(volB.value)); }
-                if (k === "'") { volB.value = Math.min(1, parseFloat(volB.value) + 0.05); setGainSmooth(deckGainB, parseFloat(volB.value)); }
-                // Deck A Mute (Shift+[)
-                if (e.key === '{') { deckA.muted = !deckA.muted; muteA.classList.toggle('active', deckA.muted); setGainSmooth(deckGainA, deckA.muted ? 0 : parseFloat(volA.value)); }
-                // Deck B Mute (Shift+;)
-                if (e.key === ':') { deckB.muted = !deckB.muted; muteB.classList.toggle('active', deckB.muted); setGainSmooth(deckGainB, deckB.muted ? 0 : parseFloat(volB.value)); }
-                // Deck A EQ (L/M/H: 3/6 to decrease/increase low, 4/7 mid, 5/8 high)
-                if (k === '3') { eqLowASlider.value = Math.max(0, parseFloat(eqLowASlider.value) - 0.05); eqLowA.gain.value = (parseFloat(eqLowASlider.value) - 0.5) * 24; }
-                if (k === '6') { eqLowASlider.value = Math.min(1, parseFloat(eqLowASlider.value) + 0.05); eqLowA.gain.value = (parseFloat(eqLowASlider.value) - 0.5) * 24; }
-                if (k === '4') { eqMidASlider.value = Math.max(0, parseFloat(eqMidASlider.value) - 0.05); eqMidA.gain.value = (parseFloat(eqMidASlider.value) - 0.5) * 24; }
-                if (k === '7') { eqMidASlider.value = Math.min(1, parseFloat(eqMidASlider.value) + 0.05); eqMidA.gain.value = (parseFloat(eqMidASlider.value) - 0.5) * 24; }
-                if (k === '5') { eqHighASlider.value = Math.max(0, parseFloat(eqHighASlider.value) - 0.05); eqHighA.gain.value = (parseFloat(eqHighASlider.value) - 0.5) * 24; }
-                if (k === '8') { eqHighASlider.value = Math.min(1, parseFloat(eqHighASlider.value) + 0.05); eqHighA.gain.value = (parseFloat(eqHighASlider.value) - 0.5) * 24; }
-                // Deck B EQ (L/M/H: -/q to decrease/increase low, =/w mid, '/e high)
-                if (k === '-') { eqLowBSlider.value = Math.max(0, parseFloat(eqLowBSlider.value) - 0.05); eqLowB.gain.value = (parseFloat(eqLowBSlider.value) - 0.5) * 24; }
-                if (k === 'q') { eqLowBSlider.value = Math.min(1, parseFloat(eqLowBSlider.value) + 0.05); eqLowB.gain.value = (parseFloat(eqLowBSlider.value) - 0.5) * 24; }
-                if (k === '=') { eqMidBSlider.value = Math.max(0, parseFloat(eqMidBSlider.value) - 0.05); eqMidB.gain.value = (parseFloat(eqMidBSlider.value) - 0.5) * 24; }
-                if (k === 'w') { eqMidBSlider.value = Math.min(1, parseFloat(eqMidBSlider.value) + 0.05); eqMidB.gain.value = (parseFloat(eqMidBSlider.value) - 0.5) * 24; }
-                if (k === "'") { eqHighBSlider.value = Math.max(0, parseFloat(eqHighBSlider.value) - 0.05); eqHighB.gain.value = (parseFloat(eqHighBSlider.value) - 0.5) * 24; }
-                if (k === 'e') { eqHighBSlider.value = Math.min(1, parseFloat(eqHighBSlider.value) + 0.05); eqHighB.gain.value = (parseFloat(eqHighBSlider.value) - 0.5) * 24; }
-                // Loop Length (L for Deck A, K for Deck B)
-                if (k === 'l') { let idx = loopLenA.selectedIndex; loopLenA.selectedIndex = (idx + 1) % loopLenA.options.length; deckA.loopLength = parseInt(loopLenA.value); }
-                if (k === 'k') { let idx = loopLenB.selectedIndex; loopLenB.selectedIndex = (idx + 1) % loopLenB.options.length; deckB.loopLength = parseInt(loopLenB.value); }
-                // Help
-                if (k === '?') { const h = document.querySelector('.help'); h.style.display = h.style.display === 'none' ? 'block' : 'none'; }
-            });
-            window.deckA = deckA; window.deckB = deckB;
-        })();
-    </script>
-    <footer style="text-align:center; margin-top:18px; color:var(--muted)">
-        Vanilla DJ — Neon Punk Advanced Demo
-    </footer>
+                        const audioEl = new Audio();
+                        audioEl.src = URL.createObjectURL(file);
+                        audioEl.crossOrigin = 'anonymous';
+                        audioEl.loop = false; // We'll handle looping manually
+                        audioEl.preload = 'auto';
+
+                        const src = audioCtx.createMediaElementSource(audioEl);
+                        src.connect(eqLow); // EQ chain already connected to gain/master
+
+                        deck.audio = audioEl;
+                        deck.src = src;
+                        deck.statusEl.textContent = file.name;
+                        deck.vinyl.classList.remove('playing', 'looping');
+
+                        // Ensure playbackRate starts at 1
+                        audioEl.playbackRate = 1;
+
+                        // Play / Pause visuals
+                        audioEl.addEventListener('play', () => deck.vinyl.classList.add('playing'));
+                        audioEl.addEventListener('pause', () => deck.vinyl.classList.remove('playing'));
+                        audioEl.addEventListener('ended', () => deck.vinyl.classList.remove('playing'));
+
+                        audioEl.play().catch(() => { });
+
+                        // Loop monitoring
+                        if (deck.looping) {
+                            deck.loopStart = audioEl.currentTime; // reset loop start
+                            requestAnimationFrame(() => handleLoop(deck));
+                        }
+                    }
+
+                    // Updated loop function
+                    function handleLoop(deck) {
+                        if (!deck.audio || !deck.looping) return;
+
+                        // Adjust for playbackRate
+                        const adjustedTime = (deck.audio.currentTime - deck.loopStart) * deck.audio.playbackRate;
+
+                        if (adjustedTime >= deck.loopDuration) {
+                            deck.audio.currentTime = deck.loopStart;
+                        }
+
+                        requestAnimationFrame(() => handleLoop(deck));
+                    }
+
+                    // Pitch control
+                    function updatePitch(deck, value) {
+                        if (!deck.audio) return;
+                        deck.audio.playbackRate = value; // exact pitch speed
+                    }
+
+                    document.getElementById('btnLoadA').addEventListener('click', () => document.getElementById('fileA').click());
+                    document.getElementById('btnPlayA').addEventListener('click', () => { if (deckA.audio) deckA.audio.paused ? deckA.audio.play() : deckA.audio.pause(); });
+                    document.getElementById('btnLoopA').addEventListener('click', () => { deckA.looping = !deckA.looping; if (deckA.audio) deckA.audio.loop = deckA.looping; loopBadgeA.style.display = deckA.looping ? 'inline-block' : 'none'; deckA.vinyl.classList.toggle('looping', deckA.looping); });
+                    document.getElementById('fileA').addEventListener('change', e => { if (e.target.files[0]) createDeck(e.target.files[0], deckA, eqLowA, eqMidA, eqHighA); });
+
+                    document.getElementById('btnLoadB').addEventListener('click', () => document.getElementById('fileB').click());
+                    document.getElementById('btnPlayB').addEventListener('click', () => { if (deckB.audio) deckB.audio.paused ? deckB.audio.play() : deckB.audio.pause(); });
+                    document.getElementById('btnLoopB').addEventListener('click', () => { deckB.looping = !deckB.looping; if (deckB.audio) deckB.audio.loop = deckB.looping; loopBadgeB.style.display = deckB.looping ? 'inline-block' : 'none'; deckB.vinyl.classList.toggle('looping', deckB.looping); });
+                    document.getElementById('fileB').addEventListener('change', e => { if (e.target.files[0]) createDeck(e.target.files[0], deckB, eqLowB, eqMidB, eqHighB); });
+
+                    xfader.addEventListener('input', () => setCrossfader(parseFloat(xfader.value)));
+                    vol.addEventListener('input', () => setGainSmooth(master, parseFloat(vol.value)));
+
+                    function setCrossfader(x) {
+                        setGainSmooth(deckGainA, Math.cos(x * 0.5 * Math.PI));
+                        setGainSmooth(deckGainB, Math.cos((1 - x) * 0.5 * Math.PI));
+                    }
+                    setCrossfader(0.5);
+
+                    // Per-deck volume
+                    volA.addEventListener('input', () => { if (!deckA.muted) setGainSmooth(deckGainA, parseFloat(volA.value)); });
+                    volB.addEventListener('input', () => { if (!deckB.muted) setGainSmooth(deckGainB, parseFloat(volB.value)); });
+
+                    // Mute/unmute
+                    muteA.addEventListener('click', () => {
+                        deckA.muted = !deckA.muted;
+                        muteA.classList.toggle('active', deckA.muted);
+                        setGainSmooth(deckGainA, deckA.muted ? 0 : parseFloat(volA.value));
+                    });
+                    muteB.addEventListener('click', () => {
+                        deckB.muted = !deckB.muted;
+                        muteB.classList.toggle('active', deckB.muted);
+                        setGainSmooth(deckGainB, deckB.muted ? 0 : parseFloat(volB.value));
+                    });
+
+                    // EQ sliders
+                    eqLowASlider.addEventListener('input', e => eqLowA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+                    eqMidASlider.addEventListener('input', e => eqMidA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+                    eqHighASlider.addEventListener('input', e => eqHighA.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+                    eqLowBSlider.addEventListener('input', e => eqLowB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+                    eqMidBSlider.addEventListener('input', e => eqMidB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+                    eqHighBSlider.addEventListener('input', e => eqHighB.gain.value = (parseFloat(e.target.value) - 0.5) * 24);
+
+                    // Loop length selector
+                    loopLenA.addEventListener('change', e => deckA.loopLength = parseInt(e.target.value));
+                    loopLenB.addEventListener('change', e => deckB.loopLength = parseInt(e.target.value));
+
+                    // Loop logic (simple: restart at interval if looping)
+                    function handleLoop(deck) {
+                        if (!deck.audio || !deck.looping) return;
+                        let duration = deck.audio.duration;
+                        let barLen = duration / 16; // crude: 16 bars per track
+                        let loopLen = deck.loopLength || 1;
+                        let loopTime = barLen * loopLen;
+                        if (deck.audio.currentTime >= deck.audio.loopStart + loopTime) {
+                            deck.audio.currentTime = deck.audio.loopStart || 0;
+                        }
+                        requestAnimationFrame(() => handleLoop(deck));
+                    }
+                    // Start loop monitoring when playing
+                    function monitorLoop(deck) {
+                        if (deck.looping) {
+                            deck.audio.loopStart = deck.audio.currentTime;
+                            handleLoop(deck);
+                        }
+                    }
+                    function toggleLoop(deck) {
+                        if (!deck.audio) return;
+
+                        deck.looping = !deck.looping;
+                        deck.audio.loop = false; // we'll handle looping manually
+                        if (deck === deckA) {
+                            loopBadgeA.style.display = deck.looping ? 'inline-block' : 'none';
+                            deck.vinyl.classList.toggle('looping', deck.looping);
+                        } else {
+                            loopBadgeB.style.display = deck.looping ? 'inline-block' : 'none';
+                            deck.vinyl.classList.toggle('looping', deck.looping);
+                        }
+
+                        if (deck.looping) {
+                            deck.loopStart = deck.audio.currentTime; // start point
+                            deck.loopDuration = (deck.audio.duration / 16) * deck.loopLength; // crude 16 bars
+                            requestAnimationFrame(() => handleLoop(deck));
+                        }
+                    }
+
+                    // Attach to play events
+                    function attachLoopMonitor(deck) {
+                        if (!deck.audio) return;
+                        deck.audio.addEventListener('play', () => monitorLoop(deck));
+                    }
+                    // Attach after loading
+                    document.getElementById('fileA').addEventListener('change', () => setTimeout(() => attachLoopMonitor(deckA), 500));
+                    document.getElementById('fileB').addEventListener('change', () => setTimeout(() => attachLoopMonitor(deckB), 500));
+
+                    // Pads
+                    function playSample(type) {
+                        const now = audioCtx.currentTime;
+                        if (type === 'kick') {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.type = 'sine'; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.22);
+                            g.gain.setValueAtTime(1, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                            o.connect(g).connect(master); o.start(now); o.stop(now + 0.33);
+                            const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.04, audioCtx.sampleRate);
+                            const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+                            const src = audioCtx.createBufferSource(); src.buffer = buf;
+                            const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.4, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                            src.connect(ng).connect(master); src.start(now); src.stop(now + 0.05);
+                        } else {
+                            const dur = (type === 'hihat') ? 0.06 : 0.18;
+                            const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * dur, audioCtx.sampleRate);
+                            const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+                            const src = audioCtx.createBufferSource(); src.buffer = buf;
+                            const f = audioCtx.createBiquadFilter(); f.type = (type === 'hihat') ? 'highpass' : 'bandpass';
+                            f.frequency.value = (type === 'hihat') ? 9000 : 1200;
+                            const g = audioCtx.createGain(); g.gain.setValueAtTime(0.9, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                            src.connect(f).connect(g).connect(master); src.start(now); src.stop(now + dur + 0.01);
+                        }
+                    }
+                    pads.forEach(id => {
+                        const el = document.getElementById(id);
+                        el.addEventListener('click', () => {
+                            el.classList.add('active');
+                            playSample(el.dataset.sample);
+                            setTimeout(() => el.classList.remove('active'), 300);
+                        });
+                    });
+
+                    function resetAll() {
+                        // Stop and reset audio
+                        [deckA, deckB].forEach(deck => {
+                            if (deck.audio) {
+                                deck.audio.pause();
+                                deck.audio.currentTime = 0;
+                                deck.looping = false;
+                                deck.audio.loop = false;
+                                deck.vinyl.classList.remove('looping');
+                            }
+                            deck.muted = false;
+                            setGainSmooth(deck === deckA ? deckGainA : deckGainB, parseFloat(deck === deckA ? volA.value : volB.value));
+                        });
+
+                        // Reset crossfader and master volume
+                        xfader.value = 0.5;
+                        tweenSlider(xfader, 0.5);
+                        setCrossfader(0.5);
+
+                        vol.value = 0.8;
+                        tweenSlider(vol, 0.8);
+                        setGainSmooth(master, 0.8);
+
+                        // Reset pitch
+                        pitchA.value = 1; pitchB.value = 1;
+                        updatePitch(deckA, 1);
+                        updatePitch(deckB, 1);
+
+                        // Reset EQ sliders
+                        [eqLowASlider, eqMidASlider, eqHighASlider].forEach(slider => slider.value = 0.5);
+                        [eqLowA, eqMidA, eqHighA].forEach(eq => eq.gain.value = 0);
+                        [eqLowBSlider, eqMidBSlider, eqHighBSlider].forEach(slider => slider.value = 0.5);
+                        [eqLowB, eqMidB, eqHighB].forEach(eq => eq.gain.value = 0);
+
+                        // Reset loop lengths
+                        loopLenA.selectedIndex = 0;
+                        deckA.loopLength = parseInt(loopLenA.value);
+                        loopLenB.selectedIndex = 0;
+                        deckB.loopLength = parseInt(loopLenB.value);
+
+                        // Reset pads (if you have visual active states)
+                        document.querySelectorAll('.pad').forEach(pad => pad.classList.remove('active'));
+                    }
+
+                    function updatePitch(deck, val) { if (deck.audio) deck.audio.playbackRate = val; }
+                    pitchA.addEventListener('input', () => updatePitch(deckA, parseFloat(pitchA.value)));
+                    pitchB.addEventListener('input', () => updatePitch(deckB, parseFloat(pitchB.value)));
+
+                    // ...existing code...
+                    window.addEventListener('keydown', e => {
+                        const k = e.key.toLowerCase();
+                        // Play/Pause
+                        if (k === 'q') { if (deckA.audio) deckA.audio.paused ? deckA.audio.play() : deckA.audio.pause(); }
+                        if (k === 'w') { if (deckB.audio) deckB.audio.paused ? deckB.audio.play() : deckB.audio.pause(); }
+                        // Load
+                        if (k === 'r') resetAll();
+                        if (k === 'u') { document.getElementById('fileA').click(); }
+                        if (k === 'i') { document.getElementById('fileB').click(); }
+                        // Loop toggle
+                        if (k === '1' && deckA.audio) { deckA.looping = !deckA.looping; deckA.audio.loop = deckA.looping; loopBadgeA.style.display = deckA.looping ? 'inline-block' : 'none'; deckA.vinyl.classList.toggle('looping', deckA.looping); monitorLoop(deckA); }
+                        if (k === '2' && deckB.audio) { deckB.looping = !deckB.looping; deckB.audio.loop = deckB.looping; loopBadgeB.style.display = deckB.looping ? 'inline-block' : 'none'; deckB.vinyl.classList.toggle('looping', deckB.looping); monitorLoop(deckB); }
+                        // Pads (A/S/D/F)
+                        if (k === 'a') document.getElementById('padKick').click();
+                        if (k === 's') document.getElementById('padSnare').click();
+                        if (k === 'd') document.getElementById('padHat').click();
+                        if (k === 'f') document.getElementById('padClap').click();
+                        // Crossfader (Left/Right arrows)
+                        if (e.key === 'ArrowLeft') { xfader.value = Math.max(0, parseFloat(xfader.value) - 0.04); tweenSlider(xfader, parseFloat(xfader.value)); setCrossfader(parseFloat(xfader.value)); }
+                        if (e.key === 'ArrowRight') { xfader.value = Math.min(1, parseFloat(xfader.value) + 0.04); tweenSlider(xfader, parseFloat(xfader.value)); setCrossfader(parseFloat(xfader.value)); }
+                        // Master Volume (V/B)
+                        if (k === 'v') { vol.value = Math.min(1, parseFloat(vol.value) + 0.05); tweenSlider(vol, parseFloat(vol.value)); setGainSmooth(master, parseFloat(vol.value)); }
+                        if (k === 'b') { vol.value = Math.max(0, parseFloat(vol.value) - 0.05); tweenSlider(vol, parseFloat(vol.value)); setGainSmooth(master, parseFloat(vol.value)); }
+                        // Pitch (Z/X for Deck A, N/M for Deck B)
+                        if (k === 'z') { pitchA.value = Math.max(0.5, parseFloat(pitchA.value) - 0.05); updatePitch(deckA, parseFloat(pitchA.value)); }
+                        if (k === 'x') { pitchA.value = Math.min(2, parseFloat(pitchA.value) + 0.05); updatePitch(deckA, parseFloat(pitchA.value)); }
+                        if (k === 'n') { pitchB.value = Math.max(0.5, parseFloat(pitchB.value) - 0.05); updatePitch(deckB, parseFloat(pitchB.value)); }
+                        if (k === 'm') { pitchB.value = Math.min(2, parseFloat(pitchB.value) + 0.05); updatePitch(deckB, parseFloat(pitchB.value)); }
+                        // Deck A Volume ([ and ])
+                        if (k === '[') { volA.value = Math.max(0, parseFloat(volA.value) - 0.05); setGainSmooth(deckGainA, parseFloat(volA.value)); }
+                        if (k === ']') { volA.value = Math.min(1, parseFloat(volA.value) + 0.05); setGainSmooth(deckGainA, parseFloat(volA.value)); }
+                        // Deck B Volume (; and ')
+                        if (k === ';') { volB.value = Math.max(0, parseFloat(volB.value) - 0.05); setGainSmooth(deckGainB, parseFloat(volB.value)); }
+                        if (k === "'") { volB.value = Math.min(1, parseFloat(volB.value) + 0.05); setGainSmooth(deckGainB, parseFloat(volB.value)); }
+                        // Deck A Mute (Shift+[)
+                        if (e.key === '{') { deckA.muted = !deckA.muted; muteA.classList.toggle('active', deckA.muted); setGainSmooth(deckGainA, deckA.muted ? 0 : parseFloat(volA.value)); }
+                        // Deck B Mute (Shift+;)
+                        if (e.key === ':') { deckB.muted = !deckB.muted; muteB.classList.toggle('active', deckB.muted); setGainSmooth(deckGainB, deckB.muted ? 0 : parseFloat(volB.value)); }
+                        // Deck A EQ (L/M/H: 3/6 to decrease/increase low, 4/7 mid, 5/8 high)
+                        if (k === '3') { eqLowASlider.value = Math.max(0, parseFloat(eqLowASlider.value) - 0.05); eqLowA.gain.value = (parseFloat(eqLowASlider.value) - 0.5) * 24; }
+                        if (k === '6') { eqLowASlider.value = Math.min(1, parseFloat(eqLowASlider.value) + 0.05); eqLowA.gain.value = (parseFloat(eqLowASlider.value) - 0.5) * 24; }
+                        if (k === '4') { eqMidASlider.value = Math.max(0, parseFloat(eqMidASlider.value) - 0.05); eqMidA.gain.value = (parseFloat(eqMidASlider.value) - 0.5) * 24; }
+                        if (k === '7') { eqMidASlider.value = Math.min(1, parseFloat(eqMidASlider.value) + 0.05); eqMidA.gain.value = (parseFloat(eqMidASlider.value) - 0.5) * 24; }
+                        if (k === '5') { eqHighASlider.value = Math.max(0, parseFloat(eqHighASlider.value) - 0.05); eqHighA.gain.value = (parseFloat(eqHighASlider.value) - 0.5) * 24; }
+                        if (k === '8') { eqHighASlider.value = Math.min(1, parseFloat(eqHighASlider.value) + 0.05); eqHighA.gain.value = (parseFloat(eqHighASlider.value) - 0.5) * 24; }
+                        // Deck B EQ (L/M/H: -/t to decrease/increase low, =/y mid, '/h high)
+                        if (k === '-') { eqLowBSlider.value = Math.max(0, parseFloat(eqLowBSlider.value) - 0.05); eqLowB.gain.value = (parseFloat(eqLowBSlider.value) - 0.5) * 24; }
+                        if (k === 't') { eqLowBSlider.value = Math.min(1, parseFloat(eqLowBSlider.value) + 0.05); eqLowB.gain.value = (parseFloat(eqLowBSlider.value) - 0.5) * 24; }
+                        if (k === '=') { eqMidBSlider.value = Math.max(0, parseFloat(eqMidBSlider.value) - 0.05); eqMidB.gain.value = (parseFloat(eqMidBSlider.value) - 0.5) * 24; }
+                        if (k === 'y') { eqMidBSlider.value = Math.min(1, parseFloat(eqMidBSlider.value) + 0.05); eqMidB.gain.value = (parseFloat(eqMidBSlider.value) - 0.5) * 24; }
+                        if (k === "'") { eqHighBSlider.value = Math.max(0, parseFloat(eqHighBSlider.value) - 0.05); eqHighB.gain.value = (parseFloat(eqHighBSlider.value) - 0.5) * 24; }
+                        if (k === 'h') { eqHighBSlider.value = Math.min(1, parseFloat(eqHighBSlider.value) + 0.05); eqHighB.gain.value = (parseFloat(eqHighBSlider.value) - 0.5) * 24; }
+                        // Loop Length (L for Deck A, K for Deck B)
+                        if (k === 'l') { let idx = loopLenA.selectedIndex; loopLenA.selectedIndex = (idx + 1) % loopLenA.options.length; deckA.loopLength = parseInt(loopLenA.value); }
+                        if (k === 'k') { let idx = loopLenB.selectedIndex; loopLenB.selectedIndex = (idx + 1) % loopLenB.options.length; deckB.loopLength = parseInt(loopLenB.value); }
+                        // Help
+                        if (k === '?') { const h = document.querySelector('.help'); h.style.display = h.style.display === 'none' ? 'block' : 'none'; }
+                        // Scroll page up/down
+                        if (e.key === 'ArrowUp') window.scrollBy(0, -60);
+                        if (e.key === 'ArrowDown') window.scrollBy(0, 60);
+                    });
+                    window.deckA = deckA; window.deckB = deckB;
+                })();
+            </script>
+            <footer style="text-align:center; margin-top:18px; color:var(--muted)">
+                Vanilla DJ — Neon Punk Advanced Demo
+            </footer>
 </body>
 
 </html>
