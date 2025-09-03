@@ -2,15 +2,16 @@
 
 Ever wanted a DJ mixer that lives entirely in your browser? This is it. Built with just **HTML, CSS, and JavaScript**, this little project was my playground during the [Vanilla Web Hackathon](https://vanillawebhack.com/). It’s lightweight, fun, and totally keyboard-friendly—no fancy libraries needed.
 
+
+[Live Demo on GitHub Pages](https://kaushal-13.github.io/Vanilla_Dj/).  
+
 ## The Challenge
 
-The hackathon gave me three “track constraints” to work with:
+This submission works on the following three constraints:
 
 - **Keyboard Sensei** – everything must be controllable via keyboard.  
 - **Monolith Master** – it all has to live in a single HTML file.  
 - **Offline Survivalist** – works even when you’re offline.  
-
-These constraints became my guide for how the mixer should work.
 
 ## Features
 
